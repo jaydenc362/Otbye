@@ -1,5 +1,5 @@
 # Jayden Chan Period 5
-import pygame, sys, copy, math, time
+import pygame, asyncio, sys, copy, math, time
 
 class Othello:
     SIZE = 8
@@ -165,7 +165,8 @@ class PygameOthello:
         self.W_COLOR_2 = (235, 235, 235)
         # Other
         self.screen = pygame.display.set_mode((self.WIDTH, self.HEIGHT))
-        pygame.display.set_icon(pygame.image.load("favicon.png"))
+        favicon = pygame.image.load("assets/favicon.png")
+        pygame.display.set_icon(favicon)
         self.clock = pygame.time.Clock()
         self.game = Othello()
         self.players = {'B': player_b, 'W': player_w}
@@ -206,7 +207,7 @@ class PygameOthello:
                 elif piece == 'W':
                     pygame.draw.circle(self.screen, self.W_COLOR_1, (center_x, center_y), self.PIECE_SIZE)
                     pygame.draw.circle(self.screen, self.W_COLOR_2, (center_x, center_y), self.PIECE_SIZE * 0.9)
-    def run(self):
+    async def run(self):
         while True:
             active_agent = self.players[self.game.current_player]
             for event in pygame.event.get():
@@ -248,6 +249,7 @@ class PygameOthello:
             self.draw_board(False)
             pygame.display.flip()
             self.clock.tick(60)
+            await asyncio.sleep(0)
 
 app = PygameOthello(player_b=None, player_w=MinimaxBot(3))
-app.run()
+asyncio.run(app.run())
