@@ -157,9 +157,12 @@ class PygameOthello:
         self.LINE_WIDTH = 1
         self.MOVE_SIZE = self.CELL_SIZE // 2 * 0.8
         self.MOVE_WIDTH = 7
-        self.MOVE_COLOR = (0, 100, 0)
-        self.B_COLOR = (0, 0, 0)
-        self.W_COLOR = (255, 255, 255)
+        self.MOVE_COLOR_1 = (0, 100, 0)
+        self.MOVE_COLOR_2 = (0, 50, 0)
+        self.B_COLOR_1 = (0, 0, 0)
+        self.B_COLOR_2 = (20, 20, 20)
+        self.W_COLOR_1 = (255, 255, 255)
+        self.W_COLOR_2 = (235, 235, 235)
         # Other
         self.screen = pygame.display.set_mode((self.WIDTH, self.HEIGHT))
         pygame.display.set_icon(pygame.image.load("favicon.png"))
@@ -167,8 +170,8 @@ class PygameOthello:
         self.game = Othello()
         self.players = {'B': player_b, 'W': player_w}
         self.previous_player = None
-        self.last_status = "Your Turn (B) - Press R to Reset"
-    def draw_board(self):
+        self.last_status = "Your turn (B) | Press [R] to reset."
+    def draw_board(self, show_legal_moves=True):
         # Cells and lines
         for r in range(Othello.SIZE):
             for c in range(Othello.SIZE):
@@ -181,11 +184,16 @@ class PygameOthello:
             pygame.draw.line(self.screen, self.LINE_COLOR, (pos, 0), (pos, self.HEIGHT), self.LINE_WIDTH)
             pygame.draw.line(self.screen, self.LINE_COLOR, (0, pos), (self.WIDTH, pos), self.LINE_WIDTH)
         # Legal moves
-        legal_moves = self.game.get_legal_moves()
-        for r, c in legal_moves:
-            center_x = c * self.CELL_SIZE + self.CELL_SIZE // 2
-            center_y = r * self.CELL_SIZE + self.CELL_SIZE // 2
-            pygame.draw.circle(self.screen, self.MOVE_COLOR, (center_x, center_y), self.MOVE_SIZE, self.MOVE_WIDTH)
+        if not show_legal_moves:
+            legal_moves = self.game.get_legal_moves()
+            mouse_x, mouse_y = pygame.mouse.get_pos()
+            mouse_r = mouse_y // self.CELL_SIZE
+            mouse_c = mouse_x // self.CELL_SIZE
+            for r, c in legal_moves:
+                center_x = c * self.CELL_SIZE + self.CELL_SIZE // 2
+                center_y = r * self.CELL_SIZE + self.CELL_SIZE // 2
+                move_color = self.MOVE_COLOR_2 if mouse_r == r and mouse_c == c else self.MOVE_COLOR_1
+                pygame.draw.circle(self.screen, move_color, (center_x, center_y), self.MOVE_SIZE, self.MOVE_WIDTH)
         # Pieces
         for r in range(Othello.SIZE):
             for c in range(Othello.SIZE):
@@ -193,9 +201,11 @@ class PygameOthello:
                 center_x = c * self.CELL_SIZE + self.CELL_SIZE // 2
                 center_y = r * self.CELL_SIZE + self.CELL_SIZE // 2
                 if piece == 'B':
-                    pygame.draw.circle(self.screen, self.B_COLOR, (center_x, center_y), self.PIECE_SIZE)
+                    pygame.draw.circle(self.screen, self.B_COLOR_1, (center_x, center_y), self.PIECE_SIZE)
+                    pygame.draw.circle(self.screen, self.B_COLOR_2, (center_x, center_y), self.PIECE_SIZE * 0.9)
                 elif piece == 'W':
-                    pygame.draw.circle(self.screen, self.W_COLOR, (center_x, center_y), self.PIECE_SIZE)
+                    pygame.draw.circle(self.screen, self.W_COLOR_1, (center_x, center_y), self.PIECE_SIZE)
+                    pygame.draw.circle(self.screen, self.W_COLOR_2, (center_x, center_y), self.PIECE_SIZE * 0.9)
     def run(self):
         while True:
             active_agent = self.players[self.game.current_player]
@@ -205,7 +215,7 @@ class PygameOthello:
                     sys.exit()
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_r:
                     self.game = Othello()
-                    self.last_status = "Game Reset! Press R anytime."
+                    self.last_status = "Game reset! | Press [R] to reset."
                 # Player's move
                 if event.type == pygame.MOUSEBUTTONDOWN and active_agent is None and not self.game.is_terminal():
                     row = event.pos[1] // self.CELL_SIZE
@@ -227,15 +237,15 @@ class PygameOthello:
                 move = active_agent.get_move(self.game)
                 elapsed_ms = (time.perf_counter() - start_time) * 1000
                 self.game.make_move(*move)
-                self.last_status = "Nodes visited: " + str(active_agent.nodes_visited) + " | " + "Elapsed MS: " + str(round(elapsed_ms, 3))
+                self.last_status = "Nodes visited: " + str(active_agent.nodes_visited) + " | " + "Elapsed time: " + str(round(elapsed_ms, 3))  + " ms"
             # Win condition
             if self.game.is_terminal():
                 winner = self.game.check_winner()
-                result = "Winner: " + winner + "!" if winner else "Draw!"
-                pygame.display.set_caption("GAME OVER - " + result + " | Press R to Restart")
+                result = "Winner: " + winner + "!" if winner else "It's a draw!"
+                pygame.display.set_caption("GAME OVER. " + result + " | Press [R] to restart.")
             else:
-                pygame.display.set_caption(self.last_status)
-            self.draw_board()
+                pygame.display.set_caption("Otbye | " + self.last_status)
+            self.draw_board(False)
             pygame.display.flip()
             self.clock.tick(60)
 
